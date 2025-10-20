@@ -1,552 +1,534 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2685.1">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMOYED - Video Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        /* Custom Tailwind config for a futuristic, LIGHT GLASS aesthetic */
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'mac-dark': '#f0f4f7', /* Very light base background (now canvas-driven) */
+                        'mac-surface': 'rgba(255, 255, 255, 0.9)', /* Frosted white glass for window */
+                        'mac-glass': 'rgba(255, 255, 255, 0.85)', /* Frosted white glass for dock */
+                        'mac-accent': '#3b82f6', /* Blue 500 for a subtle highlight */
+                        /* Subtle, desaturated pastel colors for blobs (now canvas-driven) */
+                        'blob-soft-blue': '#a8c7f7', 
+                        'blob-soft-purple': '#d6c1f7',
+                        'blob-soft-green': '#b7eedb'
+                    },
+                    boxShadow: {
+                        'glass-sm': '0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04)',
+                        'glass-lg': '0 10px 30px rgba(0, 0, 0, 0.12), 0 5px 15px rgba(0, 0, 0, 0.08)',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    screens: {
+                        'md': '768px',
+                    }
+                }
+            }
+        }
+
+        /* Custom Styles for the Dock "Liquid" Effect */
+        #dock-container {
+            display: flex;
+            align-items: flex-end;
+        }
+        .dock-item-wrapper {
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            padding-bottom: 0.1rem;
+        }
+        .dock-item-wrapper:hover {
+            transform: scale(1.5) translateY(-15px);
+            z-index: 10;
+        }
+
+        /* LIQUID BACKGROUND STYLES (Canvas-driven now, these static blobs are no longer used for the main effect) */
+        .liquid-blob {
+            will-change: transform, filter, background;
+            position: absolute;
+            pointer-events: none;
+            border-radius: 50%;
+            filter: blur(300px); /* Massive blur */
+            top: var(--blob-y);
+            left: var(--blob-x);
+            transform: translate(-50%, -50%);
+            opacity: 0.0; /* Hide these static blobs, canvas handles it */
+            mix-blend-mode: soft-light;
+        }
+
+        /* FROSTED GLASS TEXT & ICON STYLE (New Unified Look) */
+        .glass-text-light {
+            color: rgba(255, 255, 255, 0.9); /* Subtle white base */
+            text-shadow: 
+                0 0 4px rgba(255, 255, 255, 0.7), /* Core bright white blur */
+                0 0 8px rgba(0, 0, 0, 0.3);       /* Soft outer dark shadow for depth */
+            will-change: text-shadow, color;
+        }
+
+        /* CREATIVE ADDITION: Gradient Divider */
+        .gradient-divider {
+            height: 1px;
+            background: linear-gradient(to right, 
+                transparent 0%, 
+                #3b82f6 15%, /* Blue accent */
+                #6b46ef 50%, /* Purple accent for more uniqueness */
+                #3b82f6 85%, 
+                transparent 100%);
+            margin: 1rem 0;
+            opacity: 0.6; /* Softer on light background */
+        }
+
+         /* GLOBAL GLASS OVERLAY */
+         #global-glass-overlay {
+            backdrop-filter: blur(5px) saturate(120%); /* Lighter blur for a subtle overall effect */
+            background-color: rgba(0, 0, 0, 0.03); /* Almost invisible dark tint */
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            opacity: 1;
+         }
+
+         body {
+             background: #f0f4f7; /* Default light base, but Canvas will fill it */
+             min-height: 100vh;
+             width: 100vw;
+         }
+
+         /* GLITCH EFFECT (Revised for more impact and variety) */
+        @keyframes glitch-anim-clip {
+            0% { clip-path: inset(5% 0 8% 0); transform: translate(-3px, 3px); }
+            20% { clip-path: inset(8% 0 12% 0); transform: translate(3px, -3px); }
+            40% { clip-path: inset(10% 0 5% 0); transform: translate(-3px, 0); }
+            60% { clip-path: inset(7% 0 9% 0); transform: translate(0, 3px); }
+            80% { clip-path: inset(5% 0 10% 0); transform: translate(3px, -3px); }
+            100% { clip-path: inset(9% 0 6% 0); transform: translate(-3px, 0); }
+        }
+
+        @keyframes glitch-anim-text-shift {
+            0% { text-shadow: 2px 2px #3b82f6, -2px -2px #ef4444; }
+            25% { text-shadow: -2px -2px #3b82f6, 2px 2px #ef4444; }
+            50% { text-shadow: 2px -2px #3b82f6, -2px 2px #ef4444; }
+            75% { text-shadow: -2px 2px #3b82f6, 2px -2px #ef4444; }
+            100% { text-shadow: 2px 2px #3b82f6, -2px -2px #ef4444; }
+        }
+        
+        .glitch-active-clip {
+            animation: glitch-anim-clip 0.15s infinite alternate ease-in-out;
+            will-change: clip-path, transform;
+            position: relative; 
+            display: inline-block;
+        }
+
+        .glitch-active-text-shift {
+            animation: glitch-anim-text-shift 0.1s infinite alternate ease-in-out;
+            will-change: text-shadow;
+            position: relative;
+            display: inline-block;
+        }
+
+        /* Override for text-shadow on icons, which don't support text-shadow */
+        .dock-item-wrapper .glass-text-light {
+            filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.7)) drop-shadow(0 0 8px rgba(0, 0, 0, 0.3));
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: none; /* Disable text-shadow for icons */
+        }
+
+        /* Canvas background */
+        #chromatica-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -10; /* Behind everything */
+            pointer-events: none;
+        }
+
+    </style>
 </head>
-<body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="en"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;title&gt;SAMOYED - Video Portfolio&lt;/title&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;style&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>/* Custom Tailwind config for a futuristic, LIGHT GLASS aesthetic */</p>
-<p class="p1"><span class="Apple-converted-space">        </span>tailwind.config = {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>theme: {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>extend: {</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>colors: {</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>'mac-dark': '#f0f4f7', /* Very light base background (now canvas-driven) */</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>'mac-surface': 'rgba(255, 255, 255, 0.9)', /* Frosted white glass for window */</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>'mac-glass': 'rgba(255, 255, 255, 0.85)', /* Frosted white glass for dock */</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>'mac-accent': '#3b82f6', /* Blue 500 for a subtle highlight */</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>/* Subtle, desaturated pastel colors for blobs (now canvas-driven) */</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>'blob-soft-blue': '#a8c7f7',<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">                        </span>'blob-soft-purple': '#d6c1f7',</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>'blob-soft-green': '#b7eedb'</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>},</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>boxShadow: {</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>'glass-sm': '0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04)',</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>'glass-lg': '0 10px 30px rgba(0, 0, 0, 0.12), 0 5px 15px rgba(0, 0, 0, 0.08)',</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>},</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>fontFamily: {</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>sans: ['Inter', 'sans-serif'],</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>},</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>screens: {</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>'md': '768px',</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">                </span>}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>/* Custom Styles for the Dock "Liquid" Effect */</p>
-<p class="p1"><span class="Apple-converted-space">        </span>#dock-container {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>align-items: flex-end;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.dock-item-wrapper {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>padding-bottom: 0.1rem;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.dock-item-wrapper:hover {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>transform: scale(1.5) translateY(-15px);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>z-index: 10;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>/* LIQUID BACKGROUND STYLES (Canvas-driven now, these static blobs are no longer used for the main effect) */</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.liquid-blob {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>will-change: transform, filter, background;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>position: absolute;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>pointer-events: none;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 50%;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>filter: blur(300px); /* Massive blur */</p>
-<p class="p1"><span class="Apple-converted-space">            </span>top: var(--blob-y);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>left: var(--blob-x);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>transform: translate(-50%, -50%);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>opacity: 0.0; /* Hide these static blobs, canvas handles it */</p>
-<p class="p1"><span class="Apple-converted-space">            </span>mix-blend-mode: soft-light;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>/* FROSTED GLASS TEXT &amp; ICON STYLE (New Unified Look) */</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.glass-text-light {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>color: rgba(255, 255, 255, 0.9); /* Subtle white base */</p>
-<p class="p1"><span class="Apple-converted-space">            </span>text-shadow:<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">                </span>0 0 4px rgba(255, 255, 255, 0.7), /* Core bright white blur */</p>
-<p class="p1"><span class="Apple-converted-space">                </span>0 0 8px rgba(0, 0, 0, 0.3); <span class="Apple-converted-space">      </span>/* Soft outer dark shadow for depth */</p>
-<p class="p1"><span class="Apple-converted-space">            </span>will-change: text-shadow, color;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>/* CREATIVE ADDITION: Gradient Divider */</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.gradient-divider {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>height: 1px;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: linear-gradient(to right,<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">                </span>transparent 0%,<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">                </span>#3b82f6 15%, /* Blue accent */</p>
-<p class="p1"><span class="Apple-converted-space">                </span>#6b46ef 50%, /* Purple accent for more uniqueness */</p>
-<p class="p1"><span class="Apple-converted-space">                </span>#3b82f6 85%,<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">                </span>transparent 100%);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>margin: 1rem 0;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>opacity: 0.6; /* Softer on light background */</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">         </span>/* GLOBAL GLASS OVERLAY */</p>
-<p class="p1"><span class="Apple-converted-space">         </span>#global-glass-overlay {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>backdrop-filter: blur(5px) saturate(120%); /* Lighter blur for a subtle overall effect */</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background-color: rgba(0, 0, 0, 0.03); /* Almost invisible dark tint */</p>
-<p class="p1"><span class="Apple-converted-space">            </span>pointer-events: none;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>position: fixed;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>inset: 0;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>z-index: 1;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>opacity: 1;</p>
-<p class="p1"><span class="Apple-converted-space">           </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">           </span>body {</p>
-<p class="p1"><span class="Apple-converted-space">               </span>background: #f0f4f7; /* Default light base, but Canvas will fill it */</p>
-<p class="p1"><span class="Apple-converted-space">               </span>min-height: 100vh;</p>
-<p class="p1"><span class="Apple-converted-space">               </span>width: 100vw;</p>
-<p class="p1"><span class="Apple-converted-space">           </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">           </span>/* GLITCH EFFECT (Revised for more impact and variety) */</p>
-<p class="p1"><span class="Apple-converted-space">         </span>@keyframes glitch-anim-clip {</p>
-<p class="p1"><span class="Apple-converted-space">             </span>0% { clip-path: inset(5% 0 8% 0); transform: translate(-3px, 3px); }</p>
-<p class="p1"><span class="Apple-converted-space">             </span>20% { clip-path: inset(8% 0 12% 0); transform: translate(3px, -3px); }</p>
-<p class="p1"><span class="Apple-converted-space">             </span>40% { clip-path: inset(10% 0 5% 0); transform: translate(-3px, 0); }</p>
-<p class="p1"><span class="Apple-converted-space">             </span>60% { clip-path: inset(7% 0 9% 0); transform: translate(0, 3px); }</p>
-<p class="p1"><span class="Apple-converted-space">             </span>80% { clip-path: inset(5% 0 10% 0); transform: translate(3px, -3px); }</p>
-<p class="p1"><span class="Apple-converted-space">             </span>100% { clip-path: inset(9% 0 6% 0); transform: translate(-3px, 0); }</p>
-<p class="p1"><span class="Apple-converted-space">         </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">         </span>@keyframes glitch-anim-text-shift {</p>
-<p class="p1"><span class="Apple-converted-space">             </span>0% { text-shadow: 2px 2px #3b82f6, -2px -2px #ef4444; }</p>
-<p class="p1"><span class="Apple-converted-space">             </span>25% { text-shadow: -2px -2px #3b82f6, 2px 2px #ef4444; }</p>
-<p class="p1"><span class="Apple-converted-space">             </span>50% { text-shadow: 2px -2px #3b82f6, -2px 2px #ef4444; }</p>
-<p class="p1"><span class="Apple-converted-space">             </span>75% { text-shadow: -2px 2px #3b82f6, 2px -2px #ef4444; }</p>
-<p class="p1"><span class="Apple-converted-space">             </span>100% { text-shadow: 2px 2px #3b82f6, -2px -2px #ef4444; }</p>
-<p class="p1"><span class="Apple-converted-space">         </span>}</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">         </span>.glitch-active-clip {</p>
-<p class="p1"><span class="Apple-converted-space">             </span>animation: glitch-anim-clip 0.15s infinite alternate ease-in-out;</p>
-<p class="p1"><span class="Apple-converted-space">             </span>will-change: clip-path, transform;</p>
-<p class="p1"><span class="Apple-converted-space">             </span>position: relative;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">             </span>display: inline-block;</p>
-<p class="p1"><span class="Apple-converted-space">         </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">         </span>.glitch-active-text-shift {</p>
-<p class="p1"><span class="Apple-converted-space">             </span>animation: glitch-anim-text-shift 0.1s infinite alternate ease-in-out;</p>
-<p class="p1"><span class="Apple-converted-space">             </span>will-change: text-shadow;</p>
-<p class="p1"><span class="Apple-converted-space">             </span>position: relative;</p>
-<p class="p1"><span class="Apple-converted-space">             </span>display: inline-block;</p>
-<p class="p1"><span class="Apple-converted-space">         </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">         </span>/* Override for text-shadow on icons, which don't support text-shadow */</p>
-<p class="p1"><span class="Apple-converted-space">         </span>.dock-item-wrapper .glass-text-light {</p>
-<p class="p1"><span class="Apple-converted-space">             </span>filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.7)) drop-shadow(0 0 8px rgba(0, 0, 0, 0.3));</p>
-<p class="p1"><span class="Apple-converted-space">             </span>color: rgba(255, 255, 255, 0.9);</p>
-<p class="p1"><span class="Apple-converted-space">             </span>text-shadow: none; /* Disable text-shadow for icons */</p>
-<p class="p1"><span class="Apple-converted-space">         </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">         </span>/* Canvas background */</p>
-<p class="p1"><span class="Apple-converted-space">         </span>#chromatica-canvas {</p>
-<p class="p1"><span class="Apple-converted-space">             </span>position: fixed;</p>
-<p class="p1"><span class="Apple-converted-space">             </span>top: 0;</p>
-<p class="p1"><span class="Apple-converted-space">             </span>left: 0;</p>
-<p class="p1"><span class="Apple-converted-space">             </span>width: 100vw;</p>
-<p class="p1"><span class="Apple-converted-space">             </span>height: 100vh;</p>
-<p class="p1"><span class="Apple-converted-space">             </span>z-index: -10; /* Behind everything */</p>
-<p class="p1"><span class="Apple-converted-space">             </span>pointer-events: none;</p>
-<p class="p1"><span class="Apple-converted-space">         </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body class="bg-mac-dark text-white font-sans h-screen w-screen overflow-hidden flex flex-col items-center justify-end p-4"&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;canvas id="chromatica-canvas"&gt;&lt;/canvas&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="liquid-bg" class="absolute inset-0 overflow-hidden -z-10"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="blob-a" class="liquid-blob w-[700px] h-[700px]"<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">              </span>style="background: radial-gradient(circle, #a8c7f7 0%, rgba(255,255,255,0) 65%); --blob-x: 25%; --blob-y: 25%;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="blob-b" class="liquid-blob w-[600px] h-[600px]"<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">              </span>style="background: radial-gradient(circle, #d6c1f7 0%, rgba(255,255,255,0) 65%); --blob-x: 75%; --blob-y: 75%;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="blob-c" class="liquid-blob w-[500px] h-[500px]"<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">              </span>style="background: radial-gradient(circle, #b7eedb 0%, rgba(255,255,255,0) 65%); --blob-x: 40%; --blob-y: 80%;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">    </span></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="global-glass-overlay" class="fixed inset-0 z-10"&gt;&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="desktop" class="absolute inset-0 flex flex-col items-center justify-center p-4 z-20"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="content-window" class="w-full max-w-4xl max-h-full bg-mac-surface backdrop-blur-3xl rounded-xl shadow-glass-lg p-6 flex flex-col transition-all duration-500 ease-in-out border border-white z-10" style="min-height: 400px; transform: scale(0.9); opacity: 0; pointer-events: none;"&gt;</p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="flex justify-between items-center mb-4 pb-2 border-b border-gray-200"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="flex space-x-2"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="w-3 h-3 bg-red-500 rounded-full cursor-pointer border border-gray-300" onclick="closeWindow()"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="w-3 h-3 bg-yellow-500 rounded-full cursor-pointer border border-gray-300" onclick="hideWindow()"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="w-3 h-3 bg-green-500 rounded-full cursor-pointer border border-gray-300" onclick="maximizeWindow()"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;h2 id="window-title" class="text-lg font-semibold glass-text-light"&gt;Home&lt;/h2&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="w-8"&gt;&lt;/div&gt;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="gradient-divider"&gt;&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div id="window-body" class="flex-grow overflow-y-auto pr-2" onscroll="handleWindowScrollHue()"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="welcome-text" class="text-center transition-opacity duration-500 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;h1 class="text-6xl md:text-8xl font-extrabold glass-text-light mb-4 tracking-tighter drop-shadow-lg" id="samoyed-title"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>SAMOYED</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/h1&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;p class="text-xl md:text-2xl glass-text-light font-light drop-shadow-md"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>Click an icon in the Dock to begin.</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="dock" class="bg-mac-glass backdrop-blur-3xl rounded-2xl py-1 px-3 border border-white shadow-glass-lg flex items-center justify-center space-x-5 z-20"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="dock-container" class="flex items-center justify-center space-x-5"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="dock-item-wrapper" data-target="home"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;button class="flex flex-col items-center group focus:outline-none" onclick="openWindow('home')"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;i class="fas fa-home text-4xl glass-text-light group-hover:text-mac-accent transition duration-200"&gt;&lt;/i&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span class="text-xs mt-1 glass-text-light opacity-0 group-hover:opacity-100 transition duration-300"&gt;Home&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="dock-item-wrapper" data-target="portfolio"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;button class="flex flex-col items-center group focus:outline-none" onclick="openWindow('portfolio')"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;i class="fas fa-play-circle text-4xl glass-text-light group-hover:text-mac-accent transition duration-200"&gt;&lt;/i&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span class="text-xs mt-1 glass-text-light opacity-0 group-hover:opacity-100 transition duration-300"&gt;Portfolio&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="dock-item-wrapper" data-target="about"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;button class="flex flex-col items-center group focus:outline-none" onclick="openWindow('about')"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;i class="fas fa-question-circle text-4xl glass-text-light group-hover:text-mac-accent transition duration-200"&gt;&lt;/i&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span class="text-xs mt-1 glass-text-light opacity-0 group-hover:opacity-100 transition duration-300"&gt;About&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="dock-item-wrapper" data-target="contact"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;button class="flex flex-col items-center group focus:outline-none" onclick="openWindow('contact')"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;i class="fas fa-envelope text-4xl glass-text-light group-hover:text-mac-accent transition duration-200"&gt;&lt;/i&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span class="text-xs mt-1 glass-text-light opacity-0 group-hover:opacity-100 transition duration-300"&gt;Contact&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const contentWindow = document.getElementById('content-window');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const windowTitle = document.getElementById('window-title');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const windowBody = document.getElementById('window-body');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const welcomeText = document.getElementById('welcome-text');</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// --- CONTENT MAP (The pages) ---</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const contentMap = {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>'home': { title: 'Welcome Home', html: `` },<span class="Apple-converted-space"> </span></p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>'portfolio': {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>title: 'Portfolio &amp; Work',</p>
-<p class="p1"><span class="Apple-converted-space">                </span>html: `</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h3 class="text-3xl font-bold mb-6 glass-text-light"&gt;Featured Videos&lt;/h3&gt;</p>
-<p class="p2"><span class="Apple-converted-space">                    </span></p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="space-y-6 mb-10"&gt;</p>
-<p class="p2"><span class="Apple-converted-space">                        </span></p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="bg-white/70 p-4 rounded-xl shadow-glass-sm border border-white"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;h4 class="text-xl font-semibold mb-2 text-mac-accent"&gt;JD X Nike&lt;/h4&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;iframe src="https://player.vimeo.com/video/123456789?h=abcd123456" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="w-full aspect-video rounded-lg shadow-sm"&gt;&lt;/iframe&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="bg-white/70 p-4 rounded-xl shadow-glass-sm border border-white"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;h4 class="text-xl font-semibold mb-2 text-mac-accent"&gt;Footlocker X Asics&lt;/h4&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;iframe src="https://player.vimeo.com/video/987654321?h=efgh789012" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="w-full aspect-video rounded-lg shadow-sm"&gt;&lt;/iframe&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="bg-white/70 p-4 rounded-xl shadow-glass-sm border border-white"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;h4 class="text-xl font-semibold mb-2 text-mac-accent"&gt;Ed Hardy&lt;/h4&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;iframe src="https://player.vimeo.com/video/333444555?h=ijkl098765" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="w-full aspect-video rounded-lg shadow-sm"&gt;&lt;/iframe&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">                        </span></p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="bg-white/70 p-4 rounded-xl shadow-glass-sm border border-white"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;h4 class="text-xl font-semibold mb-2 text-mac-accent"&gt;Fred Perry&lt;/h4&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;iframe src="https://player.vimeo.com/video/666777888?h=mnop321098" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="w-full aspect-video rounded-lg shadow-sm"&gt;&lt;/iframe&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="bg-white/70 p-4 rounded-xl shadow-glass-sm border border-white"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;h4 class="text-xl font-semibold mb-2 text-mac-accent"&gt;Doc Martens&lt;/h4&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;iframe src="https://player.vimeo.com/video/111222333?h=qrst654321" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="w-full aspect-video rounded-lg shadow-sm"&gt;&lt;/iframe&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="bg-white/70 p-4 rounded-xl shadow-glass-sm border border-white"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;h4 class="text-xl font-semibold mb-2 text-mac-accent"&gt;Puma&lt;/h4&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;iframe src="https://player.vimeo.com/video/444555666?h=uvwx987654" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="w-full aspect-video rounded-lg shadow-sm"&gt;&lt;/iframe&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>`</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>'about': {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>title: 'About Me',</p>
-<p class="p1"><span class="Apple-converted-space">                </span>html: `</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="p-8 space-y-4"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;h3 class="text-3xl font-bold mb-4 text-mac-accent"&gt;Director &amp; Vision&lt;/h3&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p class="mb-4 leading-relaxed glass-text-light"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>I am a &lt;strong&gt;Director&lt;/strong&gt; based in &lt;strong&gt;Manchester, UK&lt;/strong&gt;. I specialize in creating high-impact visual narratives that drive engagement and build brand equity. My approach blends cinematic quality with technical precision.</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;h4 class="text-2xl font-bold mt-6 mb-3 glass-text-light"&gt;Core Skills&lt;/h4&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;ul class="list-disc list-inside space-y-2 ml-4 glass-text-light"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;li&gt;Pre-production&lt;/li&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;li&gt;Cinematography&lt;/li&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;li&gt;Post-Production&lt;/li&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;li&gt;Motion Graphics&lt;/li&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/ul&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>`</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>'contact': {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>title: 'Connect',</p>
-<p class="p1"><span class="Apple-converted-space">                </span>html: `</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="p-8 space-y-6"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;h3 class="text-3xl font-bold mb-4 glass-text-light"&gt;Let's Create Something&lt;/h3&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p class="mb-6 glass-text-light"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>I am currently open to new projects. Feel free to send a detailed brief or just say hello.</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/p&gt;</p>
-<p class="p2"><span class="Apple-converted-space">                        </span></p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="space-y-4 max-w-md"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="flex items-center space-x-3 text-lg glass-text-light"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                                </span>&lt;i class="fas fa-at text-mac-accent"&gt;&lt;/i&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                                </span>&lt;a href="mailto:sdoherty867@gmail.com" class="hover:text-mac-accent transition glass-text-light"&gt;sdoherty867@gmail.com&lt;/a&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="flex items-center space-x-3 text-lg glass-text-light"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                                </span>&lt;i class="fab fa-instagram text-mac-accent"&gt;&lt;/i&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                                </span>&lt;a href="https://instagram.com/samoyed.mp4" target="_blank" class="hover:text-mac-accent transition glass-text-light"&gt;@samoyed.mp4 (Instagram)&lt;/a&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>`</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// --- WINDOW MANAGEMENT ---</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>function openWindow(section) {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (section === 'home') {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>closeWindow();</p>
-<p class="p1"><span class="Apple-converted-space">                </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>welcomeText.style.opacity = '0';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>welcomeText.style.pointerEvents = 'none';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>const data = contentMap[section];</p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (!data) return;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>windowTitle.textContent = data.title;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>windowBody.innerHTML = data.html;<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>windowBody.scrollTop = 0;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>contentWindow.style.transform = 'scale(1)';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>contentWindow.style.opacity = '1';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>contentWindow.style.pointerEvents = 'auto';</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>document.querySelectorAll('.dock-item-wrapper').forEach(item =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>item.classList.remove('ring-2', 'ring-mac-accent/50');</p>
-<p class="p1"><span class="Apple-converted-space">            </span>});</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>function closeWindow() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>contentWindow.style.transform = 'scale(0.9)';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>contentWindow.style.opacity = '0';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>contentWindow.style.pointerEvents = 'none';</p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>welcomeText.style.opacity = '1';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>welcomeText.style.pointerEvents = 'auto';</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>function hideWindow() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>contentWindow.style.transform = 'scale(0.9)';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>contentWindow.style.opacity = '0';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>contentWindow.style.pointerEvents = 'none';</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>function maximizeWindow() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>// No operation</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// --- CHROMATICA CANVAS BACKGROUND LOGIC ---</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const canvas = document.getElementById('chromatica-canvas');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const ctx = canvas.getContext('2d');</p>
-<p class="p1"><span class="Apple-converted-space">        </span>let particles = [];</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const particleCount = 20; // Fewer, larger particles for smoother flow</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const colors = [</p>
-<p class="p1"><span class="Apple-converted-space">            </span>'rgba(59, 130, 246, 0.5)', // Blue</p>
-<p class="p1"><span class="Apple-converted-space">            </span>'rgba(168, 85, 247, 0.5)', // Purple</p>
-<p class="p1"><span class="Apple-converted-space">            </span>'rgba(234, 179, 8, 0.5)',<span class="Apple-converted-space">  </span>// Yellow</p>
-<p class="p1"><span class="Apple-converted-space">            </span>'rgba(239, 68, 68, 0.5)'<span class="Apple-converted-space">  </span>// Red</p>
-<p class="p1"><span class="Apple-converted-space">        </span>];</p>
-<p class="p1"><span class="Apple-converted-space">        </span>let mouse = { x: 0, y: 0 };</p>
-<p class="p1"><span class="Apple-converted-space">        </span>let targetMouse = { x: 0, y: 0 };</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const mouseSpeed = 0.05;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>canvas.width = window.innerWidth;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>canvas.height = window.innerHeight;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>window.addEventListener('resize', () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>canvas.width = window.innerWidth;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>canvas.height = window.innerHeight;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>particles = []; // Re-initialize particles on resize</p>
-<p class="p1"><span class="Apple-converted-space">            </span>initParticles();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.addEventListener('mousemove', (e) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>targetMouse.x = e.clientX;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>targetMouse.y = e.clientY;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>class Particle {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>constructor() {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>this.x = Math.random() * canvas.width;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>this.y = Math.random() * canvas.height;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>this.size = Math.random() * 200 + 100; // Larger particles</p>
-<p class="p1"><span class="Apple-converted-space">                </span>this.speedX = Math.random() * 2 - 1; // -1 to 1</p>
-<p class="p1"><span class="Apple-converted-space">                </span>this.speedY = Math.random() * 2 - 1;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>this.color = colors[Math.floor(Math.random() * colors.length)];</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>update() {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>this.x += this.speedX;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>this.y += this.speedY;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">                </span>// Move towards mouse</p>
-<p class="p1"><span class="Apple-converted-space">                </span>let dx = mouse.x - this.x;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>let dy = mouse.y - this.y;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>let distance = Math.sqrt(dx * dx + dy * dy);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">                </span>if (distance &lt; 300) { // Influence radius</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>this.x -= dx / 100;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>this.y -= dy / 100;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">                </span>if (this.x &lt; -this.size || this.x &gt; canvas.width + this.size) this.speedX *= -1;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>if (this.y &lt; -this.size || this.y &gt; canvas.height + this.size) this.speedY *= -1;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>draw() {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>ctx.fillStyle = this.color;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>ctx.beginPath();</p>
-<p class="p1"><span class="Apple-converted-space">                </span>ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);</p>
-<p class="p1"><span class="Apple-converted-space">                </span>ctx.fill();</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>function initParticles() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>for (let i = 0; i &lt; particleCount; i++) {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>particles.push(new Particle());</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>function animateChromatica() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>requestAnimationFrame(animateChromatica);</p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>// Smoothen mouse movement</p>
-<p class="p1"><span class="Apple-converted-space">            </span>mouse.x += (targetMouse.x - mouse.x) * mouseSpeed;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>mouse.y += (targetMouse.y - mouse.y) * mouseSpeed;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>ctx.clearRect(0, 0, canvas.width, canvas.height); // Clear only if not using globalAlpha</p>
-<p class="p1"><span class="Apple-converted-space">            </span>ctx.globalAlpha = 0.08; // Very subtle trailing effect - can be adjusted</p>
-<p class="p1"><span class="Apple-converted-space">            </span>ctx.fillStyle = '#f0f4f7'; // Background color for blend</p>
-<p class="p1"><span class="Apple-converted-space">            </span>ctx.fillRect(0, 0, canvas.width, canvas.height);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>ctx.globalAlpha = 1; // Reset alpha for drawing particles</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>particles.forEach(particle =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>particle.update();</p>
-<p class="p1"><span class="Apple-converted-space">                </span>particle.draw();</p>
-<p class="p1"><span class="Apple-converted-space">            </span>});</p>
-<p class="p1"><span class="Apple-converted-space">            </span>ctx.filter = 'blur(100px)'; // Apply blur to the entire canvas context</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>initParticles();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>animateChromatica();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// 2. Scroll-based Hue Shift (No longer needed for static blobs)</p>
-<p class="p1"><span class="Apple-converted-space">        </span>function handleWindowScrollHue() {</p>
-<p class="p1"><span class="Apple-converted-space">             </span>// Function kept for structure, but its logic is less relevant with canvas background</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// --- GLITCH EFFECT LOGIC (More diverse and frequent) ---</p>
-<p class="p1"><span class="Apple-converted-space">        </span>// Initially populate the list. The list will be checked and repopulated inside randomGlitch function</p>
-<p class="p1"><span class="Apple-converted-space">        </span>let glitchableElements = [</p>
-<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById('samoyed-title'),</p>
-<p class="p1"><span class="Apple-converted-space">            </span>windowTitle,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>...document.querySelectorAll('.dock-item-wrapper i'),</p>
-<p class="p1"><span class="Apple-converted-space">            </span>...document.querySelectorAll('.dock-item-wrapper span'),</p>
-<p class="p1"><span class="Apple-converted-space">            </span>// Selecting more diverse elements within the window body</p>
-<p class="p1"><span class="Apple-converted-space">            </span>...document.querySelectorAll('#content-window h3, #content-window h4, #content-window p, #content-window li, #content-window a')</p>
-<p class="p1"><span class="Apple-converted-space">        </span>].filter(Boolean); // Filter out any null elements</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>function applyGlitch(element) {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (!element) return; // Guard against null elements</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>const glitchType = Math.random() &gt; 0.6 ? 'clip' : 'text-shift'; // Bias towards text shift</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>let className = '';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (glitchType === 'clip') {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>className = 'glitch-active-clip';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>className = 'glitch-active-text-shift';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (!element.classList.contains(className)) {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>element.classList.add(className);</p>
-<p class="p1"><span class="Apple-converted-space">                </span>// Immediately remove the *other* glitch class if it exists to prevent conflict</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const otherClass = glitchType === 'clip' ? 'glitch-active-text-shift' : 'glitch-active-clip';</p>
-<p class="p1"><span class="Apple-converted-space">                </span>element.classList.remove(otherClass);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">                </span>setTimeout(() =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>element.classList.remove(className);</p>
-<p class="p1"><span class="Apple-converted-space">                </span>}, 250); // Glitch duration</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>function randomGlitch() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>// Re-populate and filter the list on every run to ensure dynamic elements are included</p>
-<p class="p1"><span class="Apple-converted-space">            </span>glitchableElements = [</p>
-<p class="p1"><span class="Apple-converted-space">                </span>document.getElementById('samoyed-title'),</p>
-<p class="p1"><span class="Apple-converted-space">                </span>windowTitle,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>...document.querySelectorAll('.dock-item-wrapper i'),</p>
-<p class="p1"><span class="Apple-converted-space">                </span>...document.querySelectorAll('.dock-item-wrapper span'),</p>
-<p class="p1"><span class="Apple-converted-space">                </span>...document.querySelectorAll('#content-window h3, #content-window h4, #content-window p, #content-window li, #content-window a')</p>
-<p class="p1"><span class="Apple-converted-space">            </span>].filter(Boolean);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (glitchableElements.length === 0) {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">                 </span>setTimeout(randomGlitch, 3000);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">                 </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>const randomIndex = Math.floor(Math.random() * glitchableElements.length);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>applyGlitch(glitchableElements[randomIndex]);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>const randomDelay = Math.random() * 1000 + 200; // Between 0.2 and 1.2 seconds (very frequent)</p>
-<p class="p1"><span class="Apple-converted-space">            </span>setTimeout(randomGlitch, randomDelay);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>// Delay initial glitch start to ensure DOM is fully loaded and elements exist</p>
-<p class="p1"><span class="Apple-converted-space">        </span>window.addEventListener('load', () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>setTimeout(randomGlitch, 1500); // Start after 1.5 seconds</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/script&gt;</p>
-<p class="p1">&lt;/body&gt;</p>
-<p class="p1">&lt;/html&gt;</p>
+<body class="bg-mac-dark text-white font-sans h-screen w-screen overflow-hidden flex flex-col items-center justify-end p-4">
+
+    <!-- CHROMATICA FLOW CANVAS BACKGROUND --><canvas id="chromatica-canvas"></canvas>
+
+    <!-- STATIC LIQUID BLOBS (now hidden as Canvas handles the main effect) --><div id="liquid-bg" class="absolute inset-0 overflow-hidden -z-10">
+        <div id="blob-a" class="liquid-blob w-[700px] h-[700px]" 
+             style="background: radial-gradient(circle, #a8c7f7 0%, rgba(255,255,255,0) 65%); --blob-x: 25%; --blob-y: 25%;">
+        </div>
+        <div id="blob-b" class="liquid-blob w-[600px] h-[600px]" 
+             style="background: radial-gradient(circle, #d6c1f7 0%, rgba(255,255,255,0) 65%); --blob-x: 75%; --blob-y: 75%;">
+        </div>
+        <div id="blob-c" class="liquid-blob w-[500px] h-[500px]" 
+             style="background: radial-gradient(circle, #b7eedb 0%, rgba(255,255,255,0) 65%); --blob-x: 40%; --blob-y: 80%;">
+        </div>
+    </div>
+    
+    <!-- GLOBAL GLASS OVERLAY --><div id="global-glass-overlay" class="fixed inset-0 z-10"></div>
+
+    <!-- DESKTOP AREA --><div id="desktop" class="absolute inset-0 flex flex-col items-center justify-center p-4 z-20">
+        <!-- Main Content Window (Frosted Glass) --><div id="content-window" class="w-full max-w-4xl max-h-full bg-mac-surface backdrop-blur-3xl rounded-xl shadow-glass-lg p-6 flex flex-col transition-all duration-500 ease-in-out border border-white z-10" style="min-height: 400px; transform: scale(0.9); opacity: 0; pointer-events: none;">
+            
+            <!-- Window Title Bar --><div class="flex justify-between items-center mb-4 pb-2 border-b border-gray-200">
+                <div class="flex space-x-2">
+                    <!-- Traffic Light Buttons --><div class="w-3 h-3 bg-red-500 rounded-full cursor-pointer border border-gray-300" onclick="closeWindow()"></div>
+                    <div class="w-3 h-3 bg-yellow-500 rounded-full cursor-pointer border border-gray-300" onclick="hideWindow()"></div>
+                    <div class="w-3 h-3 bg-green-500 rounded-full cursor-pointer border border-gray-300" onclick="maximizeWindow()"></div>
+                </div>
+                <h2 id="window-title" class="text-lg font-semibold glass-text-light">Home</h2>
+                <div class="w-8"></div> 
+            </div>
+
+            <!-- CREATIVE ADDITION: Gradient Divider --><div class="gradient-divider"></div>
+
+
+            <!-- Window Content --><div id="window-body" class="flex-grow overflow-y-auto pr-2" onscroll="handleWindowScrollHue()">
+                <!-- Content will be injected here by JavaScript --></div>
+        </div>
+
+        <!-- Initial Welcome Text (Applied Glass Text Style) --><div id="welcome-text" class="text-center transition-opacity duration-500 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+            <h1 class="text-6xl md:text-8xl font-extrabold glass-text-light mb-4 tracking-tighter drop-shadow-lg" id="samoyed-title">
+                SAMOYED
+            </h1>
+            <p class="text-xl md:text-2xl glass-text-light font-light drop-shadow-md">
+                Click an icon in the Dock to begin.
+            </p>
+        </div>
+    </div>
+
+    <!-- DOCK NAVIGATION (Ultra-Sleek Frosted Glass) --><div id="dock" class="bg-mac-glass backdrop-blur-3xl rounded-2xl py-1 px-3 border border-white shadow-glass-lg flex items-center justify-center space-x-5 z-20">
+        <div id="dock-container" class="flex items-center justify-center space-x-5">
+            <!-- Home Icon --><div class="dock-item-wrapper" data-target="home">
+                <button class="flex flex-col items-center group focus:outline-none" onclick="openWindow('home')">
+                    <i class="fas fa-home text-4xl glass-text-light group-hover:text-mac-accent transition duration-200"></i>
+                    <span class="text-xs mt-1 glass-text-light opacity-0 group-hover:opacity-100 transition duration-300">Home</span>
+                </button>
+            </div>
+            <!-- Portfolio Icon --><div class="dock-item-wrapper" data-target="portfolio">
+                <button class="flex flex-col items-center group focus:outline-none" onclick="openWindow('portfolio')">
+                    <i class="fas fa-play-circle text-4xl glass-text-light group-hover:text-mac-accent transition duration-200"></i>
+                    <span class="text-xs mt-1 glass-text-light opacity-0 group-hover:opacity-100 transition duration-300">Portfolio</span>
+                </button>
+            </div>
+            <!-- About Icon --><div class="dock-item-wrapper" data-target="about">
+                <button class="flex flex-col items-center group focus:outline-none" onclick="openWindow('about')">
+                    <i class="fas fa-question-circle text-4xl glass-text-light group-hover:text-mac-accent transition duration-200"></i>
+                    <span class="text-xs mt-1 glass-text-light opacity-0 group-hover:opacity-100 transition duration-300">About</span>
+                </button>
+            </div>
+            <!-- Contact Icon --><div class="dock-item-wrapper" data-target="contact">
+                <button class="flex flex-col items-center group focus:outline-none" onclick="openWindow('contact')">
+                    <i class="fas fa-envelope text-4xl glass-text-light group-hover:text-mac-accent transition duration-200"></i>
+                    <span class="text-xs mt-1 glass-text-light opacity-0 group-hover:opacity-100 transition duration-300">Contact</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC --><script>
+        const contentWindow = document.getElementById('content-window');
+        const windowTitle = document.getElementById('window-title');
+        const windowBody = document.getElementById('window-body');
+        const welcomeText = document.getElementById('welcome-text');
+        
+        // --- CONTENT MAP (The pages) ---
+        const contentMap = {
+            'home': { title: 'Welcome Home', html: `` }, 
+            
+            'portfolio': {
+                title: 'Portfolio & Work',
+                html: `
+                    <h3 class="text-3xl font-bold mb-6 glass-text-light">Featured Videos</h3>
+                    
+                    <div class="space-y-6 mb-10">
+                        
+                        <div class="bg-white/70 p-4 rounded-xl shadow-glass-sm border border-white">
+                            <h4 class="text-xl font-semibold mb-2 text-mac-accent">JD X Nike</h4>
+                            <iframe src="https://player.vimeo.com/video/1128836191" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="w-full aspect-video rounded-lg shadow-sm"></iframe>
+                        </div>
+
+                        <div class="bg-white/70 p-4 rounded-xl shadow-glass-sm border border-white">
+                            <h4 class="text-xl font-semibold mb-2 text-mac-accent">Footlocker X Asics</h4>
+                            <iframe src="https://player.vimeo.com/video/1128836344" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="w-full aspect-video rounded-lg shadow-sm"></iframe>
+                        </div>
+
+                        <div class="bg-white/70 p-4 rounded-xl shadow-glass-sm border border-white">
+                            <h4 class="text-xl font-semibold mb-2 text-mac-accent">Puma</h4>
+                            <iframe src="https://player.vimeo.com/video/1128848318" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="w-full aspect-video rounded-lg shadow-sm"></iframe>
+                        </div>
+                        
+                        <div class="bg-white/70 p-4 rounded-xl shadow-glass-sm border border-white">
+                            <h4 class="text-xl font-semibold mb-2 text-mac-accent">Ed Hardy</h4>
+                            <iframe src="https://player.vimeo.com/video/1128844538" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="w-full aspect-video rounded-lg shadow-sm"></iframe>
+                        </div>
+
+                        <div class="bg-white/70 p-4 rounded-xl shadow-glass-sm border border-white">
+                            <h4 class="text-xl font-semibold mb-2 text-mac-accent">Fred Perry</h4>
+                            <iframe src="https://player.vimeo.com/video/1128849217" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="w-full aspect-video rounded-lg shadow-sm"></iframe>
+                        </div>
+
+                        <div class="bg-white/70 p-4 rounded-xl shadow-glass-sm border border-white">
+                            <h4 class="text-xl font-semibold mb-2 text-mac-accent">Doc Martens</h4>
+                            <iframe src="https://player.vimeo.com/video/1128850557" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="w-full aspect-video rounded-lg shadow-sm"></iframe>
+                        </div>
+                    </div>
+                `
+            },
+            'about': {
+                title: 'About Me',
+                html: `
+                    <div class="p-8 space-y-4">
+                        <h3 class="text-3xl font-bold mb-4 text-mac-accent">Director & Vision</h3>
+                        <p class="mb-4 leading-relaxed glass-text-light">
+                            I am a <strong>Director</strong> based in <strong>Manchester, UK</strong>. I specialize in creating high-impact visual narratives that drive engagement and build brand equity. My approach blends cinematic quality with technical precision.
+                        </p>
+                        <h4 class="text-2xl font-bold mt-6 mb-3 glass-text-light">Core Skills</h4>
+                        <ul class="list-disc list-inside space-y-2 ml-4 glass-text-light">
+                            <li>Pre-production</li>
+                            <li>Cinematography</li>
+                            <li>Post-Production</li>
+                            <li>Motion Graphics</li>
+                        </ul>
+                    </div>
+                `
+            },
+            'contact': {
+                title: 'Connect',
+                html: `
+                    <div class="p-8 space-y-6">
+                        <h3 class="text-3xl font-bold mb-4 glass-text-light">Let's Create Something</h3>
+                        <p class="mb-6 glass-text-light">
+                            I am currently open to new projects. Feel free to send a detailed brief or just say hello.
+                        </p>
+                        
+                        <div class="space-y-4 max-w-md">
+                            <div class="flex items-center space-x-3 text-lg glass-text-light">
+                                <i class="fas fa-at text-mac-accent"></i>
+                                <a href="mailto:sdoherty867@gmail.com" class="hover:text-mac-accent transition glass-text-light">sdoherty867@gmail.com</a>
+                            </div>
+                            <div class="flex items-center space-x-3 text-lg glass-text-light">
+                                <i class="fab fa-instagram text-mac-accent"></i>
+                                <a href="https://instagram.com/samoyed.mp4" target="_blank" class="hover:text-mac-accent transition glass-text-light">@samoyed.mp4 (Instagram)</a>
+                            </div>
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        // --- WINDOW MANAGEMENT ---
+
+        function openWindow(section) {
+            if (section === 'home') {
+                closeWindow();
+                return;
+            }
+
+            welcomeText.style.opacity = '0';
+            welcomeText.style.pointerEvents = 'none';
+
+            const data = contentMap[section];
+            if (!data) return;
+
+            windowTitle.textContent = data.title;
+            windowBody.innerHTML = data.html; 
+            windowBody.scrollTop = 0;
+
+            contentWindow.style.transform = 'scale(1)';
+            contentWindow.style.opacity = '1';
+            contentWindow.style.pointerEvents = 'auto';
+
+            document.querySelectorAll('.dock-item-wrapper').forEach(item => {
+                item.classList.remove('ring-2', 'ring-mac-accent/50');
+            });
+        }
+
+        function closeWindow() {
+            contentWindow.style.transform = 'scale(0.9)';
+            contentWindow.style.opacity = '0';
+            contentWindow.style.pointerEvents = 'none';
+            
+            welcomeText.style.opacity = '1';
+            welcomeText.style.pointerEvents = 'auto';
+        }
+        
+        function hideWindow() {
+            contentWindow.style.transform = 'scale(0.9)';
+            contentWindow.style.opacity = '0';
+            contentWindow.style.pointerEvents = 'none';
+        }
+
+        function maximizeWindow() {
+            // No operation
+        }
+
+        // --- CHROMATICA CANVAS BACKGROUND LOGIC ---
+        const canvas = document.getElementById('chromatica-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const particleCount = 20; // Fewer, larger particles for smoother flow
+        const colors = [
+            'rgba(59, 130, 246, 0.5)', // Blue
+            'rgba(168, 85, 247, 0.5)', // Purple
+            'rgba(234, 179, 8, 0.5)',  // Yellow
+            'rgba(239, 68, 68, 0.5)'   // Red
+        ];
+        let mouse = { x: 0, y: 0 };
+        let targetMouse = { x: 0, y: 0 };
+        const mouseSpeed = 0.05;
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = []; // Re-initialize particles on resize
+            initParticles();
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            targetMouse.x = e.clientX;
+            targetMouse.y = e.clientY;
+        });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 200 + 100; // Larger particles
+                this.speedX = Math.random() * 2 - 1; // -1 to 1
+                this.speedY = Math.random() * 2 - 1;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                // Move towards mouse
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < 300) { // Influence radius
+                    this.x -= dx / 100;
+                    this.y -= dy / 100;
+                }
+
+                if (this.x < -this.size || this.x > canvas.width + this.size) this.speedX *= -1;
+                if (this.y < -this.size || this.y > canvas.height + this.size) this.speedY *= -1;
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateChromatica() {
+            requestAnimationFrame(animateChromatica);
+            
+            // Smoothen mouse movement
+            mouse.x += (targetMouse.x - mouse.x) * mouseSpeed;
+            mouse.y += (targetMouse.y - mouse.y) * mouseSpeed;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height); // Clear only if not using globalAlpha
+            ctx.globalAlpha = 0.08; // Very subtle trailing effect - can be adjusted
+            ctx.fillStyle = '#f0f4f7'; // Background color for blend
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.globalAlpha = 1; // Reset alpha for drawing particles
+
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+            ctx.filter = 'blur(100px)'; // Apply blur to the entire canvas context
+        }
+
+        initParticles();
+        animateChromatica();
+
+        // 2. Scroll-based Hue Shift (No longer needed for static blobs)
+        function handleWindowScrollHue() {
+             // Function kept for structure, but its logic is less relevant with canvas background
+        }
+        
+        // --- GLITCH EFFECT LOGIC (More diverse and frequent) ---
+        const glitchableElements = [
+            document.getElementById('samoyed-title'),
+            windowTitle,
+            ...document.querySelectorAll('.dock-item-wrapper i'),
+            ...document.querySelectorAll('.dock-item-wrapper span'),
+            // Selecting more diverse elements within the window body
+            ...document.querySelectorAll('#content-window h3, #content-window h4, #content-window p, #content-window li, #content-window a')
+        ].filter(Boolean); // Filter out any null elements
+
+        function applyGlitch(element) {
+            if (!element) return; // Guard against null elements
+
+            const glitchType = Math.random() > 0.6 ? 'clip' : 'text-shift'; // Bias towards text shift
+
+            let className = '';
+            if (glitchType === 'clip') {
+                className = 'glitch-active-clip';
+            } else {
+                className = 'glitch-active-text-shift';
+            }
+
+            if (!element.classList.contains(className)) {
+                element.classList.add(className);
+                setTimeout(() => {
+                    element.classList.remove(className);
+                }, 250); // Glitch duration
+            }
+        }
+
+        function randomGlitch() {
+            if (glitchableElements.length === 0) {
+                // Re-populate glitchable elements if empty (e.g., after initial load)
+                glitchableElements.push(
+                    document.getElementById('samoyed-title'),
+                    windowTitle,
+                    ...document.querySelectorAll('.dock-item-wrapper i'),
+                    ...document.querySelectorAll('.dock-item-wrapper span'),
+                    ...document.querySelectorAll('#content-window h3, #content-window h4, #content-window p, #content-window li, #content-window a')
+                );
+                // Filter out nulls again
+                glitchableElements = glitchableElements.filter(Boolean);
+            }
+            if (glitchableElements.length === 0) { // If still empty, wait
+                 setTimeout(randomGlitch, 3000); 
+                 return;
+            }
+
+            const randomIndex = Math.floor(Math.random() * glitchableElements.length);
+            applyGlitch(glitchableElements[randomIndex]);
+
+            const randomDelay = Math.random() * 1000 + 200; // Between 0.2 and 1.2 seconds (very frequent)
+            setTimeout(randomGlitch, randomDelay);
+        }
+
+        // Delay initial glitch start to ensure DOM is fully loaded and elements exist
+        window.addEventListener('load', () => {
+            setTimeout(randomGlitch, 1500); // Start after 1.5 seconds
+        });
+
+    </script>
 </body>
 </html>
